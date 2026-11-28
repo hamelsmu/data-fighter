@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+dist/
+.vercel/
+.env*
+*.pem
+*.key
+*.p12
+*-access.txt
+*.log
+.site-build-*/
+playwright-report/
+test-results/

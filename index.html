@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b1b"><title>Data Fighter — Conference Circuit</title>
+<meta name="description" content="Data scientists face off at their favorite conferences. Pick your fighter and challenge a friend in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/">
+<meta property="og:title" content="Data Fighter">
+<meta property="og:description" content="Data scientists face off at their favorite conferences. Pick your fighter and challenge a friend in your browser.">
+<meta property="og:image" content="/social-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shreya blocks Hamel’s punch on a conference stage beside the Data Fighter logo.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' rx='12' fill='%23ff512f'/%3E%3Cpath fill='%23131617' d='M15 10h25l-5 11H24l-2 6h14l-5 11H19l-5 12H3z'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="room.css"><link rel="stylesheet" href="touch.css"></head>
+<body>
+<header class="mast">
+  <div class="mastinner"><button class="brand" id="home" disabled data-startup aria-label="Data Fighter main menu"><svg viewBox="0 0 54 38" aria-hidden="true"><path d="M10 3h14q11 0 7 11l-5 13q-3 8-11 8H1l8-20h9l-5 12h2q3 0 4-4l3-10q1-2-2-2H7zM34 3h20l-3 8H42l-2 5h8l-3 8h-8l-4 11h-9z"/></svg><span>DATA FIGHTER</span></button>
+  <div class="mastActions"><button id="audio" disabled data-startup aria-pressed="false">Enable sound</button><button id="guide" disabled data-startup>Controls <kbd>H</kbd></button><button id="full" disabled data-startup aria-label="Toggle fullscreen" title="Fullscreen">⛶</button></div></div>
+</header>
+<main id="main">
+<section id="titleScreen" class="screen titleScreen" aria-busy="true">
+ <div class="poster" aria-hidden="true"></div><div class="posterShade" aria-hidden="true"></div>
+ <div class="splashcopy"><div class="eyebrow"><i></i> Conference circuit</div><h1 class="logotype"><span>DATA</span><span>FIGHTER</span></h1><div class="splashBtns"><button class="primary" id="play" disabled data-startup>Play vs CPU <span>↗</span></button><button class="secondary" id="onlinePlay" disabled data-startup>Play online <span>⇄</span></button><button class="secondary" id="watch" disabled data-startup>Watch a match <span>▷</span></button><button class="secondary" id="training" disabled data-startup>Training <span>↻</span></button></div><p id="localRoomHint" role="status" hidden>To play a friend, start the multiplayer server using the README and open its address in both browsers.</p></div>
+
+</section>
+<section id="roomScreen" class="screen" hidden aria-label="Online match room"></section>
+<section id="selectScreen" class="screen selectScreen" hidden>
+ <div class="selectTop"><div><div class="eyebrow"><i></i><span id="pickstep">Player select</span></div><h1 id="picktitle">Pick your fighter</h1></div><button class="textbtn" id="selBack">← Back</button></div>
+ <div class="selectLayout"><div class="selectInfo"><div id="cardlist" class="cardlist" role="group" aria-label="Fighters"></div>
+ <div class="selectionActions"><button class="primary" id="pick">Choose fighter <span>→</span></button><label class="difficulty" for="level">CPU level <select id="level"><option value="easy">Rookie</option><option selected value="normal">Contender</option><option value="hard">Expert</option></select></label></div>
+ <div class="venueChoose"><img id="venueThumb" alt=""><div><label for="venueSelect">Venue</label><select id="venueSelect"></select><small id="venuePlace"></small></div></div>
+ </div>
+ <div class="feature"><div class="featureSun"></div><div class="featureLines"></div><canvas id="featurePortrait" width="460" height="328" aria-hidden="true"></canvas><div class="featureName"><div class="eyebrow" id="role"></div><h2 id="selectedName"></h2></div></div></div>
+ <div class="movebox"><div class="moveHead"><h2 class="smalltitle">Signature moves</h2><span>Choose a move to replay</span></div><div id="moves" class="moveGallery" role="group" aria-label="Signature moves"></div></div>
+</section>
+<section id="fightScreen" class="screen fightScreen" hidden>
+ <div id="ring"><div id="arena"><canvas id="battle" width="1280" height="720" aria-label="Fighting arena"></canvas>
+  <div class="hud" aria-label="Match score"><div class="hudside" id="hud0"></div><div class="chron"><small id="roundTag"></small><b id="timer">60</b></div><div class="hudside right" id="hud1"></div></div>
+  <div id="callout" aria-live="polite"></div><div id="moveNotice" aria-live="off"><div><b></b><span></span></div><div><b></b><span></span></div></div>
+ </div>
+  <div id="overlay" hidden><div class="overlayBox"><div class="eyebrow"><i></i><span id="overLabel"></span></div><h2 id="overTitle"></h2><div id="overScore"></div><ol id="roundCard" aria-label="Round results"></ol><p id="resultStatus" role="status"></p><div class="overlaybuttons" id="overButtons"></div></div></div>
+ </div>
+ <div class="underArena"><div class="liveStrip"><i></i><span id="modeText">Conference bout</span><output id="trainingResult" aria-live="off"></output></div><span id="fightBasics"></span><div><div id="onlineTools" hidden></div><button id="pause">Pause <kbd>Esc</kbd></button><button id="fightGuide" aria-label="Move list">Move list <kbd id="moveShortcut">H</kbd></button></div></div>
+ <div id="trainingTools" hidden role="group" aria-label="Training tools">
+  <label for="dummyGuard">Dummy</label><select id="dummyGuard"><option value="idle">Stand idle</option><option value="stand">Standing guard</option><option value="crouch">Crouching guard</option><option value="heavy">Repeat Heavy</option><option value="s1">Repeat first special</option></select>
+  <button id="showCollision" aria-pressed="false">Hitboxes</button><button id="resetPosition">Reset position</button>
+ </div>
+ <div id="touchControls" hidden role="group" aria-label="Fight controls">
+   <div class="touch-directions" role="group" aria-label="Movement">
+     <button type="button" data-touch-action="left" aria-label="Move left">←</button>
+     <button type="button" data-touch-action="right" aria-label="Move right">→</button>
+     <button type="button" data-touch-action="jump" aria-label="Jump">↑</button>
+     <button type="button" data-touch-action="crouch" aria-label="Crouch">↓</button>
+   </div>
+   <div class="touch-attacks" role="group" aria-label="Combat actions">
+     <button type="button" data-touch-action="light">Jab</button>
+     <button type="button" data-touch-action="heavy">Heavy</button>
+     <button type="button" data-touch-action="guard">Guard</button>
+     <button type="button" data-touch-action="s1"><b>S1</b><span class="touch-move-name"></span></button>
+     <button type="button" data-touch-action="s2"><b>S2</b><span class="touch-move-name"></span></button>
+     <button type="button" data-touch-action="s3"><b>S3</b><span class="touch-move-name"></span></button>
+     <button type="button" data-touch-action="taunt">Taunt</button>
+     <button type="button" data-touch-action="super"><b>SUPER</b><span>0%</span></button>
+   </div>
+ </div>
+ <div class="hotbar" id="hotbar"></div>
+</section>
+<div id="deviceFooter"><span id="device" role="status"><i></i> Loading game…</span><span id="hint">Keyboard + gamepad</span></div>
+</main>
+<dialog id="manual" aria-labelledby="manualTitle">
+<div class="manualHead"><div><div class="eyebrow" id="manualLive" hidden><i></i> Match is live</div><h2 id="manualTitle">Controls</h2></div><button type="button" id="closeGuide">Close</button></div>
+<div class="guideBody"><div id="guideControls">
+<p id="touchGuide" hidden>Hold a direction with one thumb and attack with the other. Slide across the arrows to change direction. Hold the lower corner toward your opponent and tap Heavy for a Rising Strike. To chase, slide to the upper corner on that side and keep holding it through both jumps. Tap Jab and Heavy together for a throw.</p>
+<table><thead><tr><th>Action</th><th>Keyboard</th><th>Xbox / PlayStation</th></tr></thead><tbody>
+<tr><td>Move / jump / crouch</td><td>Arrows or WASD</td><td>D-pad or left stick</td></tr>
+<tr><td>Jab · heavy strike</td><td>J · K</td><td>A / × · X / □</td></tr>
+<tr><td>Throw at close range</td><td>J + K</td><td>A + X / × + □</td></tr>
+<tr><td>Low sweep</td><td>Down + K</td><td>Down + X / □</td></tr>
+<tr><td>Guard</td><td>L or hold back</td><td>LB / L1 or hold back</td></tr>
+<tr><td>Signatures 1 · 2 · 3</td><td>U · I · O</td><td>B / ○ · Y / △ · RB / R1</td></tr>
+<tr><td>Rising Strike</td><td>Down + toward + K</td><td>Down-forward + X / □</td></tr>
+<tr><td>Super (full gold meter)</td><td>P</td><td>RT / R2</td></tr>
+<tr><td>Taunt</td><td>T</td><td>Press right stick (RS / R3)</td></tr>
+<tr><td>Select · back</td><td>Enter · Esc</td><td>A / × · B / ○</td></tr>
+<tr><td>Pause · controls</td><td>Esc · H</td><td>Start / Options · View / Create</td></tr>
+</tbody></table>
+<p>Counter an attack with Rising Strike. Hold Up and toward your opponent to chase them, then Jab as you draw level. Keep holding that direction after the Jab. When you catch them again above the roof, press Heavy to spike. A launching super can break the roof directly if it catches the last instant of a Heavy or special windup. The round continues upstairs.</p>
+<p>On a clean jab, press Heavy as the hit lands. If the standing Heavy connects, press a signature to finish the combo. You can also roll the stick from down through the diagonal to forward and press Jab for S1 or Heavy for S3. Roll back and press Jab for S2. Forward always means toward your opponent.</p>
+<p>Win two rounds to take the match. A 1–1 tie goes to sudden death. Hold down and guard against sweeps. Stand to block overheads. Signatures use the blue energy bar. If your fighter has a gold super meter, fill it by fighting, then press P, RT/R2, or tap Super.</p>
+<details class="musicCredits"><summary>Credits</summary>
+<ul>
+<li>JupyterCon · <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700018" target="_blank" rel="noopener">Surf Shimmy</a></li>
+<li>PyData Berlin · <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300008" target="_blank" rel="noopener">Go Cart – Loop Mix</a></li>
+<li>AI Engineer World’s Fair · <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600008" target="_blank" rel="noopener">Cyborg Ninja</a></li>
+<li>Data Council · <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100837" target="_blank" rel="noopener">Wah Game Loop</a></li>
+</ul>
+<p>Music by <a href="https://incompetech.com/" target="_blank" rel="noopener">Kevin MacLeod</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Edited for looping and volume.</p></details></div><div id="guideMoves"></div></div><div class="manualFoot"><div class="designSheets"><a class="textbtn" href="design-sketch.webp" target="_blank" rel="noopener">Fighter design sheet ↗</a><a class="textbtn" href="charles-moves.webp" target="_blank" rel="noopener">Charles’s move sheet ↗</a></div><button class="primary" id="manualDone">Back to game <span>↵</span></button></div></dialog>
+<script type="module" src="app.mjs"></script></body></html>

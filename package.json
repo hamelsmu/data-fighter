@@ -1,0 +1,24 @@
+{
+  "name": "data-fighter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An arcade fighting game starring data scientists at tech conferences.",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test *.test.mjs server/*.test.mjs",
+    "build": "node standalone.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0",
+    "@vercel/functions": "3.11.4",
+    "ws": "8.23.0"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
+  }
+}

@@ -1,0 +1,182 @@
+html[data-input="touch"] :is(.mastActions,.underArena) kbd { display: none; }
+#touchControls {
+  --key-size: clamp(44px, 8vw, 52px);
+  --key-gap: 4px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(9px, 3vw, 26px);
+  padding: 10px 8px;
+  border-top: 1px solid var(--edge);
+  background: #101228;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#touchControls[inert] { opacity: .55; }
+#touchControls .touch-directions, #touchControls .touch-attacks {
+  display: grid;
+  gap: var(--key-gap);
+  touch-action: none;
+}
+#touchControls .touch-directions {
+  grid-template-columns: repeat(3, var(--key-size));
+  grid-template-rows: repeat(3, var(--key-size));
+  grid-template-areas: ". jump ." "left . right" ". crouch .";
+  background: radial-gradient(circle, #242941 0 41%, transparent 43%);
+}
+#touchControls [data-touch-action="left"] { grid-area: left; }
+#touchControls [data-touch-action="right"] { grid-area: right; }
+#touchControls [data-touch-action="jump"] { grid-area: jump; }
+#touchControls [data-touch-action="crouch"] { grid-area: crouch; }
+#touchControls .touch-attacks {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 380px;
+  width: 100%;
+  justify-self: end;
+}
+#touchControls button {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--key-size);
+  padding: 3px 2px;
+  display: grid;
+  place-content: center;
+  gap: 1px;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--paper);
+  background: #242743;
+  border: 1px solid #636585;
+  border-radius: 7px;
+  box-shadow: inset 0 -3px #101128;
+  font: 750 13px/1.1 var(--sans);
+}
+#touchControls .touch-directions button {
+  color: #a4eaff;
+  font-size: 20px;
+}
+#touchControls [data-touch-action^="s"] {
+  border-color: #80648a;
+  background: #33233c;
+  color: #ffd3f2;
+}
+#touchControls [data-touch-action="taunt"] {
+  grid-column: 1;
+  grid-row: 3;
+}
+#touchControls [data-touch-action="super"] {
+  grid-column: 2 / 4;
+  grid-row: 3;
+  color: #241605;
+  background: #ffcf68;
+  border-color: #ffe9a8;
+}
+#touchControls [data-touch-action="super"].hotDim {
+  opacity: 1;
+  color: #ffdfa3;
+  background: #3d3029;
+  border-color: #9d7b45;
+}
+#touchControls [data-touch-action="super"] span { font: 650 10px/1 var(--sans); }
+#touchControls button.is-pressed {
+  color: #141523;
+  border-color: #e5fbff;
+  background: var(--cyan);
+  box-shadow: inset 0 2px #4ac4d0;
+}
+#touchControls .touch-move-name {
+  overflow-wrap: anywhere;
+  font: 650 10px/1.1 var(--sans);
+}
+#fightScreen:has(#touchControls:not([hidden])) .hotbar { display: none; }
+#fightScreen:has(#touchControls:not([hidden])) .underArena {
+  min-height: 44px;
+  position: static;
+  transform: none;
+}
+#fightScreen:has(#touchControls:not([hidden])) .underArena button { min-height: 44px; }
+
+/* Tall screens have space for a full-width thumb deck below the arena. */
+#fightScreen:has(#touchControls:not([hidden])) {
+  width: min(100%, calc((100dvh - 272px - var(--speech-height,0px)) * 1.77778));
+}
+html:fullscreen #fightScreen:has(#touchControls:not([hidden])) {
+  width: min(100%, calc((100dvh - 232px - var(--speech-height,0px)) * 1.77778));
+}
+
+/* A tall phone has room for a separate scoreboard and a larger thumb pad. */
+@media (max-width: 620px) and (max-aspect-ratio: 3/4) {
+  main:has(#touchControls:not([hidden])) {
+    min-height: calc(100dvh - 39px);
+    display: grid;
+    align-content: center;
+  }
+  #fightScreen:has(#touchControls:not([hidden])) {
+    width: 100%;
+    & #arena { display: grid; aspect-ratio: auto; }
+    & #battle { grid-row: 2; height: auto; aspect-ratio: 16/9; }
+    & .hud {
+      position: relative; inset: auto; grid-row: 1; margin: 8px 6px 6px;
+      grid-template-columns: minmax(0,1fr) 34px minmax(0,1fr); gap: 8px;
+    }
+    & .hudtext { grid-template-areas: "name name" "hp hp" "energy marks" "seat seat"; }
+    & .hudname { font-size: clamp(14px,4.1vw,19px); }
+    & .fighterTag { padding-top: 4px; font-size: 9px; }
+    & .chron small { font-size: 8px; }
+    & #moveNotice {
+      position: relative; inset: auto; min-height: var(--speech-height,26px); padding: 3px 6px;
+      align-items: center;
+    }
+    & #moveNotice span { font-size: 13px; }
+  }
+  #touchControls {
+    --key-size: clamp(44px,14vw,64px);
+    padding-bottom: max(12px,env(safe-area-inset-bottom));
+  }
+}
+@media (pointer: coarse) {
+  #overlay[data-kind=pause] .overlaybuttons button { min-height: 44px; font-size: 13px; }
+}
+
+/* Landscape leaves the complete arena between two thumb clusters. Its 16:9
+   frame and the room controls fit together even on a short phone screen. */
+@media (orientation: landscape) and (max-height: 650px) {
+  #fightScreen:has(#touchControls:not([hidden])) {
+    --landscape-key: clamp(44px, 5.5vw, 52px);
+    --left-rail: calc(3 * var(--landscape-key) + 20px);
+    --right-rail: clamp(107px, 15vw, 164px);
+    --chrome-height: 84px;
+    display: grid;
+    grid-template-columns: var(--left-rail) minmax(0, 1fr) var(--right-rail);
+    grid-template-rows: auto auto;
+    width: min(100%, calc((100dvh - var(--chrome-height) - var(--speech-height,0px)) * 1.77778 + var(--left-rail) + var(--right-rail)));
+    align-items: center;
+  }
+  #fightScreen:has(#touchControls:not([hidden])) #ring { grid-area: 1 / 2; }
+  #fightScreen:has(#touchControls:not([hidden])) .underArena { grid-area: 2 / 1 / 3 / -1; }
+  #touchControls {
+    --key-size: var(--landscape-key);
+    grid-area: 1 / 1 / 2 / -1;
+    display: flex;
+    justify-content: space-between;
+    padding: 6px;
+    border: none;
+    background: transparent;
+    pointer-events: none;
+  }
+  #touchControls .touch-directions, #touchControls .touch-attacks { pointer-events: auto; }
+  #touchControls .touch-attacks {
+    width: calc(var(--right-rail) - 12px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(var(--key-size), auto));
+    grid-auto-flow: column;
+  }
+  #touchControls .touch-move-name { font-size: 9px; }
+  #touchControls [data-touch-action="taunt"] { grid-area: 4 / 1; }
+  #touchControls [data-touch-action="super"] { grid-area: 4 / 2; }
+  html:fullscreen #fightScreen:has(#touchControls:not([hidden])) {
+    --chrome-height: 46px;
+    width: min(100%, calc((100dvh - var(--chrome-height) - var(--speech-height,0px)) * 1.77778 + var(--left-rail) + var(--right-rail)));
+  }
+}

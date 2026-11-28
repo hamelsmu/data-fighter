@@ -1,0 +1,12 @@
+.git
+demo
+*.test.mjs
+Play Data Fighter.html
+*.md
+dist
+node_modules
+.env*
+design/
+e2e/
+playwright.config.mjs
+test-results/
