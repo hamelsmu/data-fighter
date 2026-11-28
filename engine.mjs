@@ -49,7 +49,7 @@ export function createMatch(p1Id,p2Id,options={}) {
   }
   return {fighters,phase:introFrames?'intro':'fight',round:1,wins:[0,0],roundResults:[],stageLevel:0,roofTick:null,roofSide:null,roofX:null,roofLandTick:null,
     winner:null,roundWinner:null,tick:0,phaseTimer:introFrames,timer:roundSeconds,clock:roundSeconds*60,
-    overtime:false,projectiles:[],effects:[],events:[],freeze:0,serial:0,brains:[brain(seed^0x55beef),brain(seed^0x123abc)],
+    seed,overtime:false,projectiles:[],effects:[],events:[],freeze:0,serial:0,brains:[brain(seed^0x55beef),brain(seed^0x123abc)],
     options:{training,roundSeconds,introFrames,roundOverFrames:Math.max(1,Math.round(options.roundOverFrames??105))}};
 }
 function effect(m,type,owner,kind,x,y,life,extra) {
@@ -271,7 +271,14 @@ function moveFighter(m,f,input) {
   if (f.action) {
     const a=f.action;
     ++a.frame;
-    if (a.spec.dash && inDash(a)) f.vx=a.dir*a.spec.dash;
+    if (a.kind==='auraFarm') f.vx=0;
+    if (a.kind==='shadowExchange' && a.frame===a.spec.start-1 && Math.abs(foe.x-f.x)<=a.spec.reach && (foe.x-f.x)*a.dir>=0) {
+      // Leave room for both bodies even when exchanging against the wall.
+      f.x=clamp(foe.x+a.dir*86,left,right);
+      foe.x=f.x-a.dir*86;
+      f.facing=a.dir=-a.dir;
+      f.vx=0;
+    } else if (a.spec.dash && inDash(a) && (a.kind!=='shadowExchange' || a.frame<a.spec.start)) f.vx=a.dir*a.spec.dash;
   }
   // The lead keeps pulling through attacks and guard. Pause one tick at the turn.
   if(f.tour===tourTurn)f.tourDir=-f.tourDir;
@@ -302,7 +309,11 @@ function flight(m,owner,spec,x,y,dir,index=0) {
     range:spec.reach,traveled:0,age:0,index,spec};
 }
 function projectile(m,f,a,index) {
-  const s=hitStep(a.spec,index);
+  let s=hitStep(a.spec,index);
+  if(s.kind==='autoMode'){
+    const low=random(m)<.5;
+    s={...s,height:low?40:147,level:low?'low':'overhead'};
+  }
   const height=s.shotHeights?.[index] ?? s.height+(s.spread||0)*index;
   const y=f.y-height;
   const x=f.x+a.dir*(s.launchOffset||49);
@@ -341,6 +352,7 @@ export function activeMelee(a,includeSpent=false) {
 }
 export function meleeRange(f,spec) {
   const {dir,markX}=f.action;
+  if(spec.charge)return [f.x-spec.reach,f.x+spec.reach];
   if(spec.markRadius)return [markX-spec.markRadius,markX+spec.markRadius];
   const back=f.x-dir*contact.meleeBehind,front=f.x+dir*spec.reach;
   return [Math.min(back,front),Math.max(back,front)];
@@ -353,6 +365,7 @@ function attackHits(m,f,target,hits) {
     const gap=(target.x-f.x)*a.dir;
     a.markX=f.x+a.dir*clamp(gap,0,s.reach-s.markRadius);
   }
+  if(s.charge && s.strikes.includes(a.frame))setSuperMeter(f,f.superMeter+s.charge);
   if (s.speed) {
     const offset=a.frame-s.start;
     const shots=s.echoDelays?1:s.hits;
@@ -363,7 +376,8 @@ function attackHits(m,f,target,hits) {
     const [minX,maxX]=meleeRange(f,strike.spec);
     const attackY=f.y-strike.spec.height;
     if((s.level!=='throw' || target.y===floor) && target.x>=minX && target.x<=maxX && attackY>=target.y-hurtHeight(target)-contact.aboveHead && attackY<=target.y+contact.belowFeet) {
-      hits.push({...strike,owner:f.side,dir:a.dir,x:target.x-a.dir*19,y:clamp(attackY,target.y-hurtHeight(target),target.y)});
+      const dir=s.charge ? Math.sign(target.x-f.x)||a.dir : a.dir;
+      hits.push({...strike,owner:f.side,dir,x:target.x-a.dir*19,y:clamp(attackY,target.y-hurtHeight(target),target.y)});
     }
   }
 }
@@ -679,8 +693,8 @@ export function stepMatch(m,p1Input={},p2Input={}) {
 }
 
 // Chance to attack from neutral at range. Up close, all fighters look for an opening.
-const rangedPressure={hamel:0.54,shreya:0.385,chris:0.32,hugo:0.66,bryan:0.53,charles:0.52};
-const rookiePressure={hamel:0.465,shreya:0.44,chris:0.275,hugo:0.85,bryan:0.48,charles:0.44};
+const rangedPressure={hamel:0.54,shreya:0.385,chris:0.32,hugo:0.66,bryan:0.53,charles:0.52,verrsane:0.54};
+const rookiePressure={hamel:0.465,shreya:0.44,chris:0.275,hugo:0.85,bryan:0.48,charles:0.44,verrsane:0.465};
 const difficultySettings={
   easy:{lag:10,interval:11,defense:0.68,error:0.19},
   normal:{lag:10,interval:11,defense:0.68,error:0.12},

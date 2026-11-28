@@ -3,6 +3,7 @@ import { voiceClips } from '../voice-clips.mjs';
 import { ROSTER } from '../roster.mjs';
 
 const lines = {
+  verrsane: 'Arise.',
   hamel: 'Let’s see your data.',
   shreya: 'Looks like slop to me.',
   chris: 'Do you even know what overfitting is?',

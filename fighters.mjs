@@ -11,9 +11,9 @@ const PALM_GUARD=19, PALM_THRUST=20; // Hamel's two open-hand cels
 const TAU=2*Math.PI;
 const limit=(x,min=0,max=1)=>Math.max(min,Math.min(max,x));
 const ease=t=>{t=limit(t);return t*t*(3-2*t);};
-const height={hamel:285,shreya:280,chris:288,hugo:290,bryan:284,charles:290};
-const rim={hamel:'#27f9f6',shreya:'#fa31ed',chris:'#ffc34d',hugo:'#57daff',bryan:'#ff8d4e',charles:'#7fee64'};
-const ink={hamel:'#02576e',shreya:'#7b126d',chris:'#834325',hugo:'#194e89',bryan:'#883c36',charles:'#204b28'};
+const height={hamel:285,shreya:280,chris:288,hugo:290,bryan:284,verrsane:290,charles:290};
+const rim={hamel:'#27f9f6',shreya:'#fa31ed',chris:'#ffc34d',hugo:'#57daff',bryan:'#ff8d4e',verrsane:'#6c4bff',charles:'#7fee64'};
+const ink={hamel:'#02576e',shreya:'#7b126d',chris:'#834325',hugo:'#194e89',bryan:'#883c36',verrsane:'#241447',charles:'#204b28'};
 // Tight cel crops remove their common baseline. These proportions and root
 // positions preserve body scale and plant the weight-bearing foot through cuts.
 const heights={
@@ -42,13 +42,18 @@ const pivots={
   bryan:[.48,.46,.49,.52,.24,.47,.52,.51,.49, .44,.48,.51,.48,.22,.47,.45,.48,.50,
     .48,.49,.43,.47,.48,.50,.47,.49,.39,.51,.49,.42]
 };
+// Mirror the source proportions while using the recolored placeholder atlas.
+heights.verrsane=heights.charles;
+pivots.verrsane=pivots.charles;
 const signatures={
+  verrsane:{autoMode:18},
   charles:{sandbox:18},
   hamel:{scan:18,eval:18},chris:{card:18},
   shreya:{paper:18,drift:21,quail:24},bryan:{route:18,coffee:21,math:24,routeLow:27}
 };
 // Drawings for the setup, windup, impact(s), and recovery of each super.
 const superCels={
+  arise:[BLOCK,CHAMBER,[LAND,CROUCH,CAST],PASS],
   holdout:[18,PALM_GUARD,[PALM_THRUST],PALM_GUARD],
   reviewer:[BLOCK,24,[29,25,26],24],
   shuffle:[18,19,[CAST,20,CAST,20],18],
@@ -63,12 +68,14 @@ const signatureHands={
   shreya:[[.729,.304],[.657,.206],[.734,.192],[.788,.324],[.684,.354],[.757,.240],[.663,.639],[.990,.275],[.983,.025],null,null,[.995,.734]],
   bryan:[[.718,.115],[.371,.209],[.969,.20],[.726,.332],[.741,.214],[.858,.234],[.817,.341],[.636,.382],[.820,.167],[.77,.191],[.287,.603],[.964,.606]]
 };
+signatureHands.verrsane=signatureHands.charles;
 const cels = new WeakMap();
 const pendingPortraits = new WeakMap();
 
 // Spoken emphasis is timed in ticks of the 172-tick performance. Each entry
 // changes the drawing at that tick. With reduced motion, hold the signature pose.
 const taunts = {
+  verrsane:{accent:55,hold:1,beats:[[0,0],[38,1],[95,2]]},
   charles: {accent: 80, hold: 2, beats: [[0,0],[36,1],[72,2],[140,0]]},
   hamel: {accent: 72, hold: 2, beats: [[0,0],[29,1],[54,2],[63,1],[72,2],[83,1],[94,2],[144,0]]},
   shreya: {accent: 46, hold: 2, beats: [[0,0],[19,1],[46,2],[101,3]]},
@@ -630,7 +637,17 @@ export function drawFighter(ctx,id,x,groundY,opts={}){
   if(body.after){
     ctx.save();ctx.globalAlpha*=body.after;ctx.drawImage(frame.mask,frame.dx-15,frame.dy+2,frame.dw,frame.dh);ctx.restore();
   }
+  if(opts.variant==='shadowExchange' && opts.actionFrame>=4 && opts.actionFrame<10)ctx.globalAlpha*=.16;
   ctx.drawImage(frame.art,frame.dx,frame.dy,frame.dw,frame.dh);
+  if(id==='verrsane' && taunt===layout.taunts[1]){
+    // Eye positions on the folded-arm placeholder cel, in source pixels.
+    ctx.scale(frame.w/source.w,h/source.h);
+    ctx.translate(-source.w*pivot,-source.h);
+    ctx.shadowColor='#995aff';ctx.shadowBlur=7;
+    ctx.strokeStyle='#ebc8ff';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(107,48);ctx.lineTo(115,51);
+    ctx.moveTo(122,54);ctx.lineTo(129,53);ctx.stroke();
+  }
   ctx.restore();
   return struckToe ?? attachment(id,x,groundY,opts,body,frame,rising);
 }

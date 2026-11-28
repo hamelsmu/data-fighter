@@ -183,3 +183,8 @@ export const atlases = {
     "getup": {"x":573,"y":1672,"w":403,"h":184,"pivot":0.48,"heightScale":0.46}
   }
 };
+// Placeholder purple recolor with the same crops (including taunts and recovery).
+atlases.verrsane = {...atlases.charles, url:'./cel-verrsane.webp',
+  frames:atlases.charles.frames.map(frame=>({...frame})),
+  taunts:atlases.charles.taunts.map(frame=>({...frame})),
+  rising:{...atlases.charles.rising}, getup:{...atlases.charles.getup}};

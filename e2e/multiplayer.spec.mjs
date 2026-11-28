@@ -857,3 +857,14 @@ for (const transport of ['webrtc','relay']) {
     await verifyRemoteAttack(host,guest);
   });
 }
+
+test('both seats see the same lane for a guest shadow soldier', async ({page:host,guest})=>{
+  await startMatch(host,guest,'socket','verrsane');
+  const lanes=[host,guest].map(page=>page.waitForFunction(()=>{
+    const shot=window.dataFighter.snapshot().match.projectiles.find(p=>p.kind==='autoMode');
+    return shot?.y;
+  }).then(handle=>handle.jsonValue()));
+  await guest.keyboard.press('u');
+  const [local,remote]=await Promise.all(lanes);
+  expect(remote).toBe(local);
+});

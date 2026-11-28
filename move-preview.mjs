@@ -8,6 +8,7 @@ import {scaleWingX} from './charles-scale.mjs';
 
 // Hold an identifying frame after each demonstration. These are simulation ticks.
 const poses = {scan:23, prompt:37, eval:35, paper:28, drift:31, quail:33,
+  autoMode:21, shadowExchange:12, auraFarm:24, arise:34,
   card:18, book:18, python:30, mic:23, gradient:13, question:20, route:24, coffee:10, math:30,
   sandbox:58, speculativeStrike:6, infiniteScale:52,
   holdout:29, reviewer:32, shuffle:28, hotMic:36};

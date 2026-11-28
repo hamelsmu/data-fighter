@@ -44,7 +44,13 @@ export const ROSTER = [
     super:superMove('Infinite Scale','Clones converge on the marked spot. Guard all four waves or leave the mark before the first copy strikes. The last copy uppercuts.','infiniteScale',[17,65],[5,0,545,86],{markRadius:85,hits:4,strikes:[17,25,34,46],damageSteps:[5,5,6,16],stun:14,chip:1,push:2}),
     moves:[
     move('s1','Put It in a Sandbox','Send a green cube that closes around the opponent on contact. Jump or guard it. A follow-up hit breaks the cube.','sandbox',[16,47],[10,11,705,82],{radius:20,stun:40,status:'sandboxed',shortName:'Sandbox'}),
-    move('s2','Speculative Strike','Land the jab to confirm a body shot and uppercut. Block or slip the jab and Charles is open.','speculativeStrike',[8,40],[5,0,126,116],{confirmFirst:true,hits:3,strikes:[8,14,21],active:3,damageSteps:[5,5,9],reachSteps:[126,152,168],heightSteps:[116,80,112],stun:11,push:1.5,launch:'rising'})]}
+    move('s2','Speculative Strike','Land the jab to confirm a body shot and uppercut. Block or slip the jab and Charles is open.','speculativeStrike',[8,40],[5,0,126,116],{confirmFirst:true,hits:3,strikes:[8,14,21],active:3,damageSteps:[5,5,9],reachSteps:[126,152,168],heightSteps:[116,80,112],stun:11,push:1.5,launch:'rising'})]},
+  {id:'verrsane', name:'verrsane', color:'#6c4bff', role:'Shadow summoner', taunt:'Arise.', speed:5.75,
+    super:superMove('ARISE','Strike the floor to summon Igris’s slash, Tusk’s slam and Beru’s launching uppercut. Guard each wave or jump clear.','arise',[17,65],[6,0,545,62],{markRadius:85,hits:3,strikes:[17,28,40],damageSteps:[6,8,16],stun:14,chip:1,push:2}),
+    moves:[
+    move('s1','Auto Mode','Ship a shadow soldier agent. It chooses its own high or low lane. Match its guard height.','autoMode',[13,35],[11,13,790,147]),
+    move('s2','Shadow Exchange','Vanish through projectiles and strike from behind at close range. A miss leaves you open.','shadowExchange',[10,40],[13,0,124,91],{dash:15,slip:true}),
+    move('s3','Aura Farm','Charge gold meter with three grounded pulses. Jump in above the aura to interrupt.','auraFarm',[14,46],[4,0,220,40],{hits:3,strikes:[14,23,32],push:13,stun:6,charge:8})]}
 ];
 export const fighterById = new Map(ROSTER.map(fighter => [fighter.id, fighter]));
 export function fighterMoves(fighter) {
