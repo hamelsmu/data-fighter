@@ -249,3 +249,29 @@ test('Training requires a rising air Jab to break through the roof and keeps the
   expect(chase.filter(f=>f.tick>=breach.tick).every(f=>f.stageLevel===1 && f.roofTick===breach.tick)).toBe(true);
   expect(chase.slice(-12).every(f=>f.feet.every(y=>y===floor))).toBe(true);
 });
+
+test('verrsane performs all four Shadow Monarch moves in Training', async ({page}, testInfo) => {
+  await page.clock.install({time:0});
+  await page.clock.pauseAt(1000);
+  await openSignedInGame(page);
+  await page.getByRole('button',{name:/Training/}).click();
+  await page.getByRole('button',{name:'verrsane',exact:true}).click();
+  await page.getByRole('button',{name:/Choose fighter/}).click();
+  await page.getByRole('button',{name:/Start training/}).click();
+  await page.getByLabel('Dummy',{exact:true}).selectOption('idle');
+  for(const [key,kind,frame] of [['u','autoMode',22],['i','shadowExchange',10],['o','auraFarm',20],['p','arise',28]]){
+    await page.getByRole('button',{name:'Reset position',exact:true}).click();
+    if(key==='u'){
+      await page.keyboard.down('ArrowLeft');
+      await page.clock.runFor(550);
+      await page.keyboard.up('ArrowLeft');
+    }
+    await page.keyboard.press(key);
+    await expect.poll(async()=>{
+      await page.clock.runFor(16);
+      const f=(await state(page)).match.fighters[0];
+      return f.action?.kind===kind ? f.action.frame : 0;
+    },{intervals:[5]}).toBeGreaterThanOrEqual(frame);
+    await page.screenshot({path:testInfo.outputPath(kind+'.png')});
+  }
+});

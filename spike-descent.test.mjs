@@ -18,6 +18,8 @@ function playSpike(id, side, {superMove=false, jab=32, heavy=82}={}) {
     assert.equal(source.superMeter,100);
     for(let t=0;t<40;t++)step();
   }
+  // Measure the full aerial pursuit even when the opening super would end a round.
+  match.options.training=true;
   const result={stage:0,spike:null,bounce:null,land:null,sourceLand:null,maxGap:0,sourcePeak:0};
   let launch=null,airborne=false;
   for(let t=0;t<290;t++){

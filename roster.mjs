@@ -44,7 +44,13 @@ export const ROSTER = [
     super:superMove('Infinite Scale','Clones converge on the marked spot. Guard all four waves or leave the mark before the first copy strikes. The last copy uppercuts.','infiniteScale',[17,65],[5,0,545,86],{markRadius:85,hits:4,strikes:[17,25,34,46],damageSteps:[5,5,6,16],stun:14,chip:1,push:2}),
     moves:[
     move('s1','Put It in a Sandbox','Send a green cube that closes around the opponent on contact. Jump or guard it. A follow-up hit breaks the cube.','sandbox',[16,47],[10,11,705,82],{radius:20,stun:40,status:'sandboxed',shortName:'Sandbox'}),
-    move('s2','Speculative Strike','Land the jab to confirm a body shot and uppercut. Block or slip the jab and Charles is open.','speculativeStrike',[8,40],[5,0,126,116],{confirmFirst:true,hits:3,strikes:[8,14,21],active:3,damageSteps:[5,5,9],reachSteps:[126,152,168],heightSteps:[116,80,112],stun:11,push:1.5,launch:'rising'})]}
+    move('s2','Speculative Strike','Land the jab to confirm a body shot and uppercut. Block or slip the jab and Charles is open.','speculativeStrike',[8,40],[5,0,126,116],{confirmFirst:true,hits:3,strikes:[8,14,21],active:3,damageSteps:[5,5,9],reachSteps:[126,152,168],heightSteps:[116,80,112],stun:11,push:1.5,launch:'rising'})]},
+  {id:'verrsane', name:'verrsane', color:'#6c4bff', role:'Shadow summoner', taunt:'Arise.', speed:7.8, normalDamageScale:1.8,
+    super:superMove('ARISE','Drive both daggers into the floor. Three ranks of undead charge before Igris, Tusk and Beru finish the invasion. Six clean waves can KO a full-health opponent.','arise',[14,94],[18,0,1200,68],{markRadius:170,hits:6,strikes:[14,23,32,44,57,72],damageSteps:[18,18,20,21,25,56],stun:18,chip:3,push:1}),
+    moves:[
+    move('s1','Auto Mode','Send a shadow soldier with a flick of your twin blades. It chooses its own high or low lane. Match its guard height.','autoMode',[9,28],[21,17,980,147],{cost:8,cooldown:54}),
+    move('s2','Shadow Exchange','Vanish through projectiles and cut from behind with both daggers. A miss leaves you open.','shadowExchange',[10,40],[28,0,170,91],{dash:18,slip:true,cost:13,cooldown:75}),
+    move('s3','Aura Farm','Cross your daggers to charge gold meter with three grounded pulses. Jump in above the aura to interrupt.','auraFarm',[14,46],[11,0,330,40],{hits:3,strikes:[14,23,32],push:13,stun:8,charge:20,cost:18,cooldown:100})]}
 ];
 export const fighterById = new Map(ROSTER.map(fighter => [fighter.id, fighter]));
 export function fighterMoves(fighter) {

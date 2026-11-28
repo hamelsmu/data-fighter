@@ -1,3 +1,4 @@
+import {shadowSoldier,shadowAction} from './verrsane-fx.mjs';
 import {drawFloorCrossSection} from './floor-break.mjs';
 import {drawUpperSky,preloadUpperSky} from './altitude-sky.mjs';
 import {fighterById, moveByKind} from './roster.mjs';
@@ -14,7 +15,7 @@ import {modalInk,drawSandboxFront,drawSandboxShot,drawSandboxCast} from './charl
 // All stage geometry, ambient motion and effects use the game's 1280 × 720 world space.
 const TAU = Math.PI * 2;
 
-const inks = { hamel: '#59e6df', shreya: '#d3a9ff', chris: '#ffd577', hugo: '#79e6f3', bryan: '#ff9b6d', charles: modalInk[0] };
+const inks = { verrsane:'#6c4bff', hamel: '#59e6df', shreya: '#d3a9ff', chris: '#ffd577', hugo: '#79e6f3', bryan: '#ff9b6d', charles: modalInk[0] };
 const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
 const hash = n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);};
 
@@ -45,7 +46,9 @@ export function preloadStage(){
 }
 
 const isProjectile = kind => moveByKind.get(kind)?.speed > 0;
+const shadowInk=['#997aff','#efe6ff','#32175c'];
 const palettes={
+  autoMode:shadowInk,shadowExchange:shadowInk,auraFarm:shadowInk,arise:shadowInk,
   sandbox:modalInk,speculativeStrike:modalInk,infiniteScale:modalInk,
   scan:['#19eeda','#d9fffa','#087293'],prompt:['#8affb2','#f5fff1','#145547'],eval:['#1bdfff','#f1ffff','#176da3'],
   paper:['#f859fa','#fff1ff','#9328ae'],drift:['#b278ff','#f4e6ff','#5730ac'],quail:['#ff80eb','#fff4cf','#8d308a'],
@@ -242,6 +245,7 @@ function pythonBolt(c,t,dir,result,returned=false){
 function sourceCore(c,kind,t,dir,index){
   const ink='#252735',ivory='#fff8da',silver='#a3afad';
   if(Object.hasOwn(superMotifs,kind)){superCore(c,kind,t,index,dir);return;}
+  if(kind==='autoMode'){shadowSoldier(c);c.restore();return;}
   if(kind==='sandbox'){drawSandboxShot(c,t,true);return;}
   if(kind==='card'){
     c.rotate(-.27);
@@ -475,6 +479,7 @@ function renderProjectile(c,p,fs,t,hand,effects,reduced,launch){
   }
   c.save();c.translate(center.x,center.y);c.scale(dir,1);
   const phase=reduced?0:t+(Number.isFinite(p.id)?p.id:0)*.31;
+  if(kind==='autoMode'){shadowSoldier(c);c.restore();return;}
   if(kind==='sandbox'){drawSandboxShot(c,phase);c.restore();return;}
   if(Object.hasOwn(superMotifs,kind)){
     superCore(c,kind,phase,p.index??0,dir);c.restore();return;
@@ -897,6 +902,7 @@ export function drawEffects(c,match,t=0,opts={}){
     const hand=opts.hands?.[f.side];
     if(f.action?.kind==='speculativeStrike')drawStrikeDraft(c,f,match.effects,opts.reducedMotion);
     if(f.action?.key==='super')superAction(c,f,fs[1-f.side],hand,opts.reducedMotion?0:clock);
+    if(f.id==='verrsane')shadowAction(c,f);
     questionMic(c,hand,f);
     if(!airContacts.some(e=>airContact(e,f.action?.kind,f.side)))paintMeleeTrail(c,f,clock,hand,opts.reducedMotion);
     paintQuailKicks(c,f,clock,hand);

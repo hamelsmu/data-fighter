@@ -1,6 +1,6 @@
 # Data Fighter
 
-A browser fighting game with six data scientists and four conference stages.
+A browser fighting game with seven fighters and four conference stages.
 
 For an offline match, choose **Code → Download ZIP** on GitHub, unzip it, and open `Play Data Fighter.html` in a desktop browser. Choose **Play vs CPU**, pick both fighters and a venue, then select **Start fight**. The offline edition includes the artwork, voices and music.
 

@@ -1,13 +1,15 @@
+import {drawUndeadLegion} from './verrsane-fx.mjs';
 import {fighterMoves} from './roster.mjs';
 import {WORLD, createMatch, stepMatch} from './engine.mjs';
 import {drawCombatBody} from './speculative-strike.mjs';
-import {preloadFighters} from './fighters.mjs';
+import {drawPortrait,preloadFighters} from './fighters.mjs';
 import {drawEffects} from './stage.mjs';
 import {drawCharlesBackdrop, sandboxScale} from './charles-fx.mjs';
 import {scaleWingX} from './charles-scale.mjs';
 
 // Hold an identifying frame after each demonstration. These are simulation ticks.
 const poses = {scan:23, prompt:37, eval:35, paper:28, drift:31, quail:33,
+  autoMode:21, shadowExchange:12, auraFarm:24, arise:34,
   card:18, book:18, python:30, mic:23, gradient:13, question:20, route:24, coffee:10, math:30,
   sandbox:58, speculativeStrike:6, infiniteScale:52,
   holdout:29, reviewer:32, shuffle:28, hotMic:36};
@@ -61,6 +63,10 @@ export function showFeaturedFighter(canvas, fighter) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   preloadFighters([fighter.id], {retryNow:false}).then(() => {
     if (canvas.dataset.fighter !== fighter.id) return;
+    if(fighter.id==='verrsane'){
+      drawPortrait(ctx,fighter.id,0,0,canvas.width,canvas.height);
+      return;
+    }
     const move = fighter.moves[fighter.id === 'shreya' ? 2 : 0], state = practiceScene(fighter.id, move);
     advance(state, move, move.start + 2);
     const f = state.fighters[0];
@@ -85,6 +91,7 @@ function paint(canvas, state) {
   ctx.save();
   ctx.translate((canvas.width - (left + right) * scale) / 2, canvas.height - gutter - WORLD.floor * scale);
   ctx.scale(scale, scale);
+  drawUndeadLegion(ctx,state,reduced.matches);
   drawCharlesBackdrop(ctx,state,t,reduced.matches);
   const hands = [];
   for (const f of [partner, fighter]) {
