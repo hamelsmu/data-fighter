@@ -183,8 +183,226 @@ export const atlases = {
     "getup": {"x":573,"y":1672,"w":403,"h":184,"pivot":0.48,"heightScale":0.46}
   }
 };
-// Placeholder purple recolor with the same crops (including taunts and recovery).
-atlases.verrsane = {...atlases.charles, url:'./cel-verrsane.webp',
-  frames:atlases.charles.frames.map(frame=>({...frame})),
-  taunts:atlases.charles.taunts.map(frame=>({...frame})),
-  rising:{...atlases.charles.rising}, getup:{...atlases.charles.getup}};
+// Original review cels, including command, dagger and floor-slam poses.
+atlases.verrsane = {
+  "url": "./cel-verrsane.webp",
+  "frames": [
+    {
+      "x": 4,
+      "y": 4,
+      "w": 138,
+      "h": 313,
+      "pivot": 0.5
+    },
+    {
+      "x": 331,
+      "y": 4,
+      "w": 231,
+      "h": 310,
+      "pivot": 0.5
+    },
+    {
+      "x": 658,
+      "y": 4,
+      "w": 226,
+      "h": 214,
+      "pivot": 0.55
+    },
+    {
+      "x": 985,
+      "y": 4,
+      "w": 251,
+      "h": 294,
+      "pivot": 0.44
+    },
+    {
+      "x": 4,
+      "y": 325,
+      "w": 264,
+      "h": 304,
+      "pivot": 0.4
+    },
+    {
+      "x": 331,
+      "y": 325,
+      "w": 217,
+      "h": 309,
+      "pivot": 0.38
+    },
+    {
+      "x": 658,
+      "y": 325,
+      "w": 206,
+      "h": 210,
+      "pivot": 0.53
+    },
+    {
+      "x": 985,
+      "y": 325,
+      "w": 219,
+      "h": 299,
+      "pivot": 0.55
+    },
+    {
+      "x": 4,
+      "y": 646,
+      "w": 186,
+      "h": 312,
+      "pivot": 0.39
+    },
+    {
+      "x": 331,
+      "y": 4,
+      "w": 231,
+      "h": 310,
+      "pivot": 0.5
+    },
+    {
+      "x": 331,
+      "y": 646,
+      "w": 210,
+      "h": 300,
+      "pivot": 0.48
+    },
+    {
+      "x": 331,
+      "y": 646,
+      "w": 210,
+      "h": 300,
+      "pivot": 0.48
+    },
+    {
+      "x": 658,
+      "y": 4,
+      "w": 226,
+      "h": 214,
+      "pivot": 0.55
+    },
+    {
+      "x": 4,
+      "y": 325,
+      "w": 264,
+      "h": 304,
+      "pivot": 0.4
+    },
+    {
+      "x": 658,
+      "y": 646,
+      "w": 269,
+      "h": 295,
+      "pivot": 0.53
+    },
+    {
+      "x": 985,
+      "y": 646,
+      "w": 237,
+      "h": 204,
+      "pivot": 0.52
+    },
+    {
+      "x": 4,
+      "y": 967,
+      "w": 319,
+      "h": 75,
+      "pivot": 0.5
+    },
+    {
+      "x": 985,
+      "y": 967,
+      "w": 149,
+      "h": 311,
+      "pivot": 0.5
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "w": 138,
+      "h": 313,
+      "pivot": 0.5
+    },
+    {
+      "x": 4,
+      "y": 646,
+      "w": 186,
+      "h": 312,
+      "pivot": 0.39
+    },
+    {
+      "x": 331,
+      "y": 325,
+      "w": 217,
+      "h": 309,
+      "pivot": 0.38
+    },
+    {
+      "x": 331,
+      "y": 967,
+      "w": 304,
+      "h": 234,
+      "pivot": 0.47
+    },
+    {
+      "x": 658,
+      "y": 967,
+      "w": 254,
+      "h": 310,
+      "pivot": 0.44
+    },
+    {
+      "x": 4,
+      "y": 1288,
+      "w": 103,
+      "h": 360,
+      "pivot": 0.5
+    }
+  ],
+  "taunts": [
+    {
+      "x": 4,
+      "y": 4,
+      "w": 138,
+      "h": 313,
+      "pivot": 0.5,
+      "heightScale": 1
+    },
+    {
+      "x": 985,
+      "y": 967,
+      "w": 149,
+      "h": 311,
+      "pivot": 0.5,
+      "heightScale": 1
+    },
+    {
+      "x": 4,
+      "y": 646,
+      "w": 186,
+      "h": 312,
+      "pivot": 0.39,
+      "heightScale": 1
+    }
+  ],
+  "rising": {
+    "x": 658,
+    "y": 967,
+    "w": 254,
+    "h": 310,
+    "pivot": 0.44,
+    "heightScale": 1.03,
+    "fistX": 0.68
+  },
+  "getup": {
+    "x": 658,
+    "y": 4,
+    "w": 226,
+    "h": 214,
+    "pivot": 0.55,
+    "heightScale": 0.63
+  },
+  "portrait": {
+    "x": 115,
+    "y": 1288,
+    "w": 840,
+    "h": 600
+  }
+};

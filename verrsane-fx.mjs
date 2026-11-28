@@ -1,23 +1,13 @@
-// Original geometric shadow armor. All positions derive from the simulation snapshot.
 import {moveByKind} from './roster.mjs';
+import {loadArtImage} from './artwork.mjs';
 
-const rim='#997aff', ink='#211338', light='#eee4ff';
-function plate(c,points,fill=ink){
-  c.beginPath();
-  for(let i=0;i<points.length;i+=2){
-    if(i===0)c.moveTo(points[i],points[i+1]);
-    else c.lineTo(points[i],points[i+1]);
-  }
-  c.closePath();c.fillStyle=fill;c.strokeStyle=rim;c.lineWidth=2;c.fill();c.stroke();
-}
+const rim='#997aff';
+const summons=[{"x": 4, "y": 4, "w": 527, "h": 413}, {"x": 818, "y": 4, "w": 806, "h": 589}, {"x": 4, "y": 677, "w": 626, "h": 665}, {"x": 818, "y": 677, "w": 524, "h": 610}];
 export function shadowSoldier(c,rank=0){
-  // Cloak, pauldrons, crowned helm and visor share a silhouette at projectile size.
-  plate(c,[-37,34,-24,6,-19,-17,0,-27,21,-16,27,3,17,10,13,34,-4,19,-16,34,-15,17]);
-  plate(c,[-20,-16,-12,-35,-5,-28,0,-48,7,-32,18,-39,14,-17,4,-10]);
-  plate(c,[-5,-24,12,-26,5,-21],light);
-  if(rank===0)plate(c,[13,6,20,8,60,-41,49,-37]);
-  if(rank===1)plate(c,[12,9,20,14,40,-19,51,-15,59,-32,34,-45,25,-29,33,-24]);
-  if(rank===2)plate(c,[11,10,26,3,37,-35,47,-51,33,-43,27,-32,31,-53,20,-40]);
+  const art=loadArtImage('./verrsane-summons.webp');
+  if(!art?.ready)return;
+  const {x,y,w,h}=summons[rank],height=[94,142,147,151][rank],width=height*w/h;
+  c.drawImage(art.image,x,y,w,h,-width*.51,-height*.69,width,height);
 }
 export function shadowAction(c,f){
   const a=f.action;
@@ -33,11 +23,36 @@ export function shadowAction(c,f){
   c.strokeStyle=rim;c.fillStyle='rgba(39,16,73,.63)';c.lineWidth=3;
   c.beginPath();c.ellipse(0,0,army?spec.markRadius:32+spec.reach*pulse,army?15:8+pulse*18,0,0,Math.PI*2);c.fill();c.stroke();
   if(army && age>=-6 && age<=10){
-    c.scale(f.facing*(wave===1?-1:1),1);
+    c.scale(f.facing*(wave%2?-1:1),1);
     const lift=Math.sin(Math.PI*(age+6)/17);
-    c.translate(-45,-24-lift*(wave===2?148:65));
-    c.scale(wave===1?2.3:1.8,1.8);c.rotate((wave===1?1:-1)*.45*pulse);
-    shadowSoldier(c,wave);
+    c.translate(-45,-24-lift*(wave===5?148:65));
+    c.scale(wave===4?2.3:1.8,1.8);c.rotate((wave===4?1:-1)*.45*pulse);
+    shadowSoldier(c,Math.max(0,wave-2));
   }
   c.restore();
+}
+
+// Draw the approaching ranks behind both fighters. Their progress is a function
+// of the replicated cast frame so hitstop freezes every soldier on both seats.
+export function drawUndeadLegion(c,match,reduced){
+  for(const f of match.fighters){
+    const a=f.action;
+    if(a?.kind!=='arise' || !Number.isFinite(a.markX))continue;
+    const fade=Math.min(1,a.frame/9,(a.duration-a.frame)/12);
+    for(let row=0;row<3;row++){
+      const progress=Math.max(0,Math.min(1,(a.frame-5*row)/26));
+      if(!progress)continue;
+      for(let slot=0;slot<10;slot++){
+        const flank=slot%2?1:-1, column=Math.floor(slot/2);
+        const scale=.59+row*.28;
+        const gap=82+column*(70+row*10)+(reduced?0:110*(1-progress));
+        c.save();
+        c.translate(a.markX+flank*(gap+row*12),f.y-183+row*65+(1-progress)*43);
+        c.scale(-flank*scale,scale);
+        c.globalAlpha*=fade*progress*(.51+row*.13);
+        shadowSoldier(c);
+        c.restore();
+      }
+    }
+  }
 }

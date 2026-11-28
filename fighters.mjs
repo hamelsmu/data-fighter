@@ -1,3 +1,4 @@
+import {drawMonarchBlades} from './monarch-blades.mjs';
 import {atlases} from './cel-layout.mjs';
 import {tauntFrames} from './taunt-layout.mjs';
 import {risingFrames,getupFrames} from './rising-layout.mjs';
@@ -11,7 +12,7 @@ const PALM_GUARD=19, PALM_THRUST=20; // Hamel's two open-hand cels
 const TAU=2*Math.PI;
 const limit=(x,min=0,max=1)=>Math.max(min,Math.min(max,x));
 const ease=t=>{t=limit(t);return t*t*(3-2*t);};
-const height={hamel:285,shreya:280,chris:288,hugo:290,bryan:284,verrsane:290,charles:290};
+const height={hamel:285,shreya:280,chris:288,hugo:290,bryan:284,verrsane:319,charles:290};
 const rim={hamel:'#27f9f6',shreya:'#fa31ed',chris:'#ffc34d',hugo:'#57daff',bryan:'#ff8d4e',verrsane:'#6c4bff',charles:'#7fee64'};
 const ink={hamel:'#02576e',shreya:'#7b126d',chris:'#834325',hugo:'#194e89',bryan:'#883c36',verrsane:'#241447',charles:'#204b28'};
 // Tight cel crops remove their common baseline. These proportions and root
@@ -42,9 +43,7 @@ const pivots={
   bryan:[.48,.46,.49,.52,.24,.47,.52,.51,.49, .44,.48,.51,.48,.22,.47,.45,.48,.50,
     .48,.49,.43,.47,.48,.50,.47,.49,.39,.51,.49,.42]
 };
-// Mirror the source proportions while using the recolored placeholder atlas.
-heights.verrsane=heights.charles;
-pivots.verrsane=pivots.charles;
+heights.verrsane=[1.0, 0.99, 0.684, 0.939, 0.971, 0.987, 0.671, 0.955, 0.997, 0.99, 0.958, 0.958, 0.684, 0.971, 0.942, 0.652, 0.24, 0.994, 1.0, 0.997, 0.987, 0.748, 0.99];
 const signatures={
   verrsane:{autoMode:18},
   charles:{sandbox:18},
@@ -53,7 +52,7 @@ const signatures={
 };
 // Drawings for the setup, windup, impact(s), and recovery of each super.
 const superCels={
-  arise:[BLOCK,CHAMBER,[LAND,CROUCH,CAST],PASS],
+  arise:[READY,WINDUP,[LAND,CAST,21,JAB,LAND,22],PASS],
   holdout:[18,PALM_GUARD,[PALM_THRUST],PALM_GUARD],
   reviewer:[BLOCK,24,[29,25,26],24],
   shuffle:[18,19,[CAST,20,CAST,20],18],
@@ -68,7 +67,7 @@ const signatureHands={
   shreya:[[.729,.304],[.657,.206],[.734,.192],[.788,.324],[.684,.354],[.757,.240],[.663,.639],[.990,.275],[.983,.025],null,null,[.995,.734]],
   bryan:[[.718,.115],[.371,.209],[.969,.20],[.726,.332],[.741,.214],[.858,.234],[.817,.341],[.636,.382],[.820,.167],[.77,.191],[.287,.603],[.964,.606]]
 };
-signatureHands.verrsane=signatureHands.charles;
+signatureHands.verrsane=[[.51,.52],[.96,.14],[.82,.17],[.95,.24],[.68,.04]];
 const cels = new WeakMap();
 const pendingPortraits = new WeakMap();
 
@@ -249,6 +248,11 @@ function superPose(body,o,spec){
 function specialPose(body,id,o,spec) {
   if(superCels[spec.kind]){superPose(body,o,spec);return;}
   const kind=spec.kind, palm=kind==='prompt';
+  if(kind==='shadowExchange'){
+    const age=o.actionFrame??0;
+    body.frame=age<4?READY:age<10?AIR:age<19?21:BLOCK;
+    return;
+  }
   const first=signatures[id]?.[kind];
   const drawn=first!=null && atlases[id].frames[first+2]?.w;
   const quail=kind==='quail' && drawn;
@@ -510,6 +514,8 @@ function pose(id,x,groundY,o) {
   // an older installed offline atlas.
   if(!atlases[id].frames[a.frame]?.w)a.frame=[STRIDE,READY,READY,CROUCH,KICK,CAST,CROUCH,HURT,WIN][a.frame-9]??READY;
   if(a.frame===READY && id==='shreya' && atlases[id].frames[27]?.w)a.frame=27;
+  // This profile faces right in the atlas; drawFighter mirrors it with the simulation.
+  if(id==='verrsane' && o.pose==='idle' && a.frame===READY)a.frame=23;
   if(o.reducedMotion){
     a.after=0;
     if(o.pose==='special' || o.pose==='guard' || o.pose==='hit'){
@@ -607,9 +613,11 @@ export function drawFighter(ctx,id,x,groundY,opts={}){
   if(spike){body.frame=KICK;body.after=0;}
   const taunt=opts.pose==='taunt' && tauntArt?.ready ? tauntDrawing(id,body,opts,layout.taunts??tauntFrames[id]) : null;
   const rising=body.uppercut && risingArt?.ready?(layout.rising??risingFrames[id]):null;
+  const armed=id==='verrsane' && ['light','heavy','special','throw'].includes(opts.pose);
+  if(armed && body.frame===KICK && !spike)body.frame=21;
   const getup=body.getup && risingArt?.ready?(layout.getup??getupFrames[id]):null;
   const extra=rising||getup,source=taunt || extra || layout.frames[body.frame];
-  const ratio=taunt ? taunt.h/400 : extra?.heightScale ?? heights[id][body.frame] ?? 1;
+  const ratio=taunt ? taunt.heightScale??taunt.h/400 : extra?.heightScale ?? heights[id][body.frame] ?? 1;
   const h=height[id]*ratio;
   if(body.riseHeight)body.sy=limit(body.riseHeight/ratio,.65,1.35);
   const pivot=source.pivot ?? pivots[id][body.frame] ?? .5;
@@ -639,15 +647,7 @@ export function drawFighter(ctx,id,x,groundY,opts={}){
   }
   if(opts.variant==='shadowExchange' && opts.actionFrame>=4 && opts.actionFrame<10)ctx.globalAlpha*=.16;
   ctx.drawImage(frame.art,frame.dx,frame.dy,frame.dw,frame.dh);
-  if(id==='verrsane' && taunt===layout.taunts[1]){
-    // Eye positions on the folded-arm placeholder cel, in source pixels.
-    ctx.scale(frame.w/source.w,h/source.h);
-    ctx.translate(-source.w*pivot,-source.h);
-    ctx.shadowColor='#995aff';ctx.shadowBlur=7;
-    ctx.strokeStyle='#ebc8ff';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(107,48);ctx.lineTo(115,51);
-    ctx.moveTo(122,54);ctx.lineTo(129,53);ctx.stroke();
-  }
+  if(armed)drawMonarchBlades(ctx,rising?22:body.frame,frame,pivot);
   ctx.restore();
   return struckToe ?? attachment(id,x,groundY,opts,body,frame,rising);
 }

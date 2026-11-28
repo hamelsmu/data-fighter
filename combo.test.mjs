@@ -99,7 +99,7 @@ test('rolling the throw chord over three ticks catches guard from either seat',(
       const events=use(m,side,{[first]:t<=gap,[second]:t===gap},{guard});
       for(const e of events)if(e.type==='hit'||e.type==='block')contacts.push([m.tick,e.kind,e.damage]);
     }
-    assert.deepEqual(contacts,[[6+gap,'throw',9]]);
+    assert.deepEqual(contacts,[[6+gap,'throw',id==='verrsane'?16:9]]);
   }
 });
 

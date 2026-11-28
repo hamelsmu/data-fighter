@@ -41,18 +41,19 @@ test('Aura Farm charges once per pulse even at range and a jump-in cuts it short
   const m=scene(500);
   cast(m,'s3',46);
   assert.equal(m.fighters[0].x,320);
-  assert.equal(m.fighters[0].superMeter,24);
+  assert.equal(m.fighters[0].superMeter,60);
   const close=scene(90);
   cast(close,'s3',45,t=>({jump:t===0,heavy:t===0}));
   assert.ok(close.fighters[0].hp<100);
-  assert.ok(close.fighters[0].superMeter<24);
+  assert.ok(close.fighters[0].superMeter<60);
 });
-test('ARISE guards each wave independently and launches on the third clean hit',()=>{
+test('ARISE guards each wave independently and launches with a full-health knockout on the sixth clean hit',()=>{
   for(const guard of [true,false]){
     const m=scene(290);
     m.fighters[0].superMeter=100;
-    const events=cast(m,'super',65,()=>({guard}));
-    assert.deepEqual(events.filter(e=>e.type===(guard?'block':'hit')).map(e=>e.index),[0,1,2]);
-    assert.equal(m.fighters[1].y<WORLD.floor,!guard);
+    const events=cast(m,'super',110,()=>({guard}));
+    assert.deepEqual(events.filter(e=>e.type===(guard?'block':'hit')).map(e=>e.index),[0,1,2,3,4,5]);
+    assert.equal(m.fighters[1].hp,guard?82:0);
+    if(!guard)assert.ok(events.some(e=>e.knockout && e.index===5));
   }
 });

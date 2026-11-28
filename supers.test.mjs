@@ -39,11 +39,13 @@ for(const fighter of superFighters) {
       assert.equal(m.stageLevel,0,'an unchallenged super alone stays on the first floor');
       assert.equal(events.filter(e=>e.type==='roofBreak').length,0);
       assert.equal(events.filter(e=>e.type==='launch').length,guard?0:1);
-      assert.equal(events.filter(e=>e.type==='land').length,guard?0:1);
+      const knockout=hits.some(e=>e.knockout);
+      assert.equal(events.filter(e=>e.type==='land').length,guard||knockout?0:1);
       assert.ok(hits.every(e=>e.side===side && e.kind===fighter.super.kind && e.type===(guard?'block':'hit')));
       assert.equal(src.superMeter,0,'a super never refills its caster');
       const damage=hits.reduce((n,e)=>n+e.damage,0);
-      assert.ok(guard ? damage<=4 : damage>=19 && damage<=26);
+      if(fighter.id==='verrsane')assert.ok(guard ? damage===18 : knockout && damage>=100);
+      else assert.ok(guard ? damage<=4 : damage>=19 && damage<=26);
     }
   });
 }
@@ -72,7 +74,9 @@ test('Bryan plays all three signatures and his taunt even when Super is pressed'
 test('each super can earn one breakthrough by interrupting the last three startup ticks',()=>{
   for(const fighter of superFighters)for(const side of [0,1]){
     const fresh=()=>{
-      const m=duel(fighter,side);m.fighters[side].superMeter=100;
+      const m=duel(fighter,side);
+      // Keep the flight simulation running through a lethal finisher.
+      m.options.training=true;m.fighters[side].superMeter=100;
       return m;
     };
     const idle=fresh();
@@ -88,7 +92,7 @@ test('each super can earn one breakthrough by interrupting the last three startu
     for(const lead of [7,8,9,6]){
       const m=fresh(),victim=m.fighters[1-side],events=[];
       let peak=0;
-      for(let t=0;t<260;t++){
+      for(let t=0;t<260+fighter.super.duration;t++){
         events.push(...play(m,1,side,()=>[{super:t===0},{heavy:t===firstHit-lead}]));
         peak=Math.max(peak,WORLD.floor-victim.y);
       }

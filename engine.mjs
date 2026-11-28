@@ -483,7 +483,8 @@ function resolveHit(m,h,defense) {
     if(dst.spikeFall)delete dst.spikeFall;
     src.combo=chained?src.combo+1:1;
     src.lastHit=m.tick;
-    damage=Math.max(2,Math.round(s.damage*0.88*Math.max(0.65,1-(src.combo-1)*0.075)));
+    const power=['light','heavy','throw'].includes(s.key) ? fighterById.get(src.id).normalDamageScale??1 : 1;
+    damage=Math.max(2,Math.round(s.damage*power*0.88*Math.max(0.65,1-(src.combo-1)*0.075)));
     dst.stun=Math.max(dst.stun,s.stun);dst.blockStun=0;dst.pose='hit';dst.action=null;dst.guard=false;
     dst.vx=h.dir*(s.push||4.5);
     if(s.tour){

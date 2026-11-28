@@ -1,3 +1,4 @@
+import {drawUndeadLegion} from './verrsane-fx.mjs';
 import {drawHitboxes, framesUntilDrillAttack, trainingFeedback, trainingInput} from './training.mjs';
 import { WORLD, createMatch, stepMatch, cpuInput } from './engine.mjs';
 import {contactTypes, createGuestView, maxFlightSpeedY, recordFlight} from './guest-motion.mjs';
@@ -530,6 +531,7 @@ function draw() {
     const soffit=floorEdge.y+66*floorEdge.scaleY;
     ctx.save();ctx.beginPath();ctx.rect(floorEdge.x,soffit,floorEdge.width,6000);ctx.clip();
   }
+  drawUndeadLegion(ctx,view,motionPreference.matches);
   drawCharlesBackdrop(ctx,view,t,motionPreference.matches);
   for(const f of bodyOrder){
     const a=f.action, progress=a?Math.min(1,a.frame/a.duration):0;
